@@ -9,10 +9,10 @@ class StreetKitchen(AbstractScraper):
         return "streetkitchen.hu"
 
     def title(self):
-        return self.soup.find("h1", {"class": "entry-title"}).text
+        return self.soup.find("meta", {"property": "og:title"})["content"]
 
     def total_time(self):
-        items = self.soup.select(".the-content-div li")
+        items = self.soup.find("article", {"class": "recipe-preparation"}).find_all("li")
         total_time = 0
         for item in items:
             total_time += get_minutes(item.text) or 0
@@ -26,49 +26,48 @@ class StreetKitchen(AbstractScraper):
         )
 
     def ingredients(self):
-        ingredients_raw = self.soup.find("div", class_="ingredients-main").findAll("dd")
+        ingredients_raw = self.soup.select("div.container div.m-5 div.grid div.my-2 div.flex")
         ingredients = []
         for ingredient in ingredients_raw:
-            ingredients.append(normalize_string(ingredient.text))
+            text = ' '.join(s for s in ingredient.stripped_strings).replace("( ", "(").replace(" )", ")")
+            ingredients.append(text)
         return ingredients
 
     def instructions(self):
-        instructions = self.soup.find("div", {"class": "the-content-div"}).findAll("p")
+        instructions = self.soup.find("article", {"class": "recipe-preparation"}).children
 
         instructions_arr = []
         for instruction in instructions:
-            text = instruction.text
-            # From the point we encounter "If you liked..." it's just ads.
-            if text.startswith("Ha tetszett a"):
+            if instruction.name == "p":
+                text = instruction.text
+                instructions_arr.append(normalize_string(text))
+            elif instruction.name is not None: # First non-P tag ends it
                 break
-            instructions_arr.append(normalize_string(text))
 
         return "\n".join(instructions_arr)
 
-    def yields(self):
-        return get_yields(self.soup.find("span", {"class": "quantity-number"}).text)
+    # Handled by Recipe schem
+    # def yields(self):
 
     def category(self):
-        return self.soup.find("div", {"class": "entry-category"}).find("a").text
+        return normalize_string(self.soup.h1.parent.div.text)
 
     def description(self):
-        return normalize_string(self.soup.find("div", {"class": "entry-lead"}).text)
+        return normalize_string(self.soup.find("h2", {"class": "mb-6"}).text)
 
-    def author(self):
-        return normalize_string(
-            self.soup.find("a", {"rel": "author"}).find("img")["alt"]
-        )
+    # Handled by Recipe schem
+    # def author(self):
 
     def ingredient_groups(self) -> list[IngredientGroup]:
         return group_ingredients(
             self.ingredients(),
             self.soup,
-            ".ingredients-main div.ingredient-group h3",
-            ".ingredients-main div.ingredient-group dd",
+            "div.container div.m-5 div.grid h5",
+            "div.container div.m-5 div.grid div.my-2",
         )
 
     def prep_time(self):
-        items = self.soup.find("div", {"class": "the-content-div"}).find_all("li")
+        items = self.soup.find("article", {"class": "recipe-preparation"}).find_all("li")
 
         for item in items:
             text = normalize_string(item.get_text())
@@ -76,7 +75,7 @@ class StreetKitchen(AbstractScraper):
                 return get_minutes(text)
 
     def cook_time(self):
-        items = self.soup.find("div", {"class": "the-content-div"}).find_all("li")
+        items = self.soup.find("article", {"class": "recipe-preparation"}).find_all("li")
 
         for item in items:
             text = normalize_string(item.get_text())
@@ -84,5 +83,5 @@ class StreetKitchen(AbstractScraper):
                 return get_minutes(text)
 
     def keywords(self):
-        items = self.soup.find("ul", {"class": "tags-list"}).find_all("li")
-        return [item.text for item in items]
+        items = self.soup.find_all("meta", {"property": "article:tag"})
+        return [item["content"] for item in items]

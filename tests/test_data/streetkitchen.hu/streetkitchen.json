@@ -1,6 +1,6 @@
 {
-  "author": "Eisler Zsolt",
-  "canonical_url": "https://streetkitchen.hu/olcso-receptek/olcso-ebedek/toltott-patisszon/",
+  "author": "Eisler Zsolti",
+  "canonical_url": "https://streetkitchen.hu/receptek/toltott-patisszon",
   "site_name": "Street Kitchen",
   "host": "streetkitchen.hu",
   "language": "hu",
@@ -70,9 +70,17 @@
   "total_time": 80,
   "cook_time": 20,
   "prep_time": 60,
-  "image": "https://static.streetkitchen.hu/live/uploads/2024/07/toltott-patisszon-3-1618x855.jpg",
+  "image": "https://azureskproductionfs.blob.core.windows.net/azureskproduction/toltott-patisszon-3-scaled-2GDje-.webp",
   "keywords": [
+    "töltött",
     "patisszon",
-    "töltött"
+    "Street Kitchen",
+    "Receptek",
+    "Nyári receptek",
+    "Sertéshúsos ételek",
+    "Olcsó ételek és receptek",
+    "Friss",
+    "Olcsó ebédek",
+    "Darált sertéshús receptek"
   ]
 }
